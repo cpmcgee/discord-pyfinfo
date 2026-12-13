@@ -1,10 +1,8 @@
 import traceback
 from typing import List
 import discord
-from chains.competitive_analysis_chain import CompetitiveAnalysisChain
 import field_utils
 from data_sources import data_fetcher
-from models.news_article import NewsArticle
 from models.price_info import PriceInfo
 from models.valuation_metrics import ValuationMetrics
 from langchain.chat_models import ChatOpenAI
@@ -77,34 +75,6 @@ def get_chat_response_msg(query: str):
     except:
         traceback.print_exc()
         return "I ran into a problem processing your request."
-
-
-def get_latest_news_msg(symbol: str, n: int):
-    try:
-        articles: List[NewsArticle] = data_fetcher.get_latest_news(symbol, n)
-        
-        embeds = list(map(lambda a: discord.Embed(
-            title=a.title, 
-            url=a.link), 
-        articles))
-
-        if not any(embeds):
-            raise
-        
-        return {"content": "Latest news for " + articles[0].asset_name, "embeds": embeds}
-    except:
-        traceback.print_exc()
-        return {"content": f"I ran into a problem pulling news articles for symbol {symbol.upper()}"}
-
-
-def get_competitive_analysis_msg(symbol, market):
-    try:
-        chain = CompetitiveAnalysisChain(ticker_symbol=symbol, product_market=market)
-        msg = chain.run({"ticker_symbol": symbol, "product_market": market})
-        return msg
-    except:
-        traceback.print_exc()
-        return f"I ran into a problem getting competitive analysis for {symbol} in {market}"
 
 
 def get_valuation_metrics_msg(symbol):

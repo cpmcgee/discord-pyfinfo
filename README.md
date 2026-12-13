@@ -61,10 +61,6 @@ Simple valuation metrics:
 >$val {ticker}  
 >$val MSFT
 
-Simple competitive analysis (needs tuning. traditional assets only):
->$ca {ticker} {market}  
->$ca msft cloud computing
-
 ## Settings UI
 The settings UI can be accessed by visiting the url of the flask server and providing a `password` query parameter.
 

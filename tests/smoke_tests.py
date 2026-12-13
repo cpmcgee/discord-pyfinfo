@@ -93,29 +93,12 @@ class SmokeTests(TestCase):
         self.assertNotRegex(msg, "I ran into a problem")
 
 
-    @patch("data_sources.data_fetcher.get_valuation_metrics", Mock(return_value=dummy_msft_price_info))
-    def test_competitive_analysis(self):
-        msg = message_generator.get_competitive_analysis_msg("MSFT", "cloud computing")
-        print(msg)
-        self.assertIsNotNone(msg)
-        self.assertGreater(len(msg), 0)
-        self.assertNotRegex(msg, "I ran into a problem")
-
-
     def test_chat_response_message(self):
         msg = message_generator.get_chat_response_msg("What is your name?")
         print(msg)
         self.assertIsNotNone(msg)
         self.assertGreater(len(msg), 0)
         self.assertNotRegex(msg, "I ran into a problem")
-
-
-    def test_news_message(self):
-        msg = message_generator.get_latest_news_msg("MSFT", 5)
-        print(msg)
-        self.assertIsNotNone(msg['content'])
-        self.assertNotRegex(msg['content'], "I ran into a problem")
-    
 
 
 if __name__ == '__main__':

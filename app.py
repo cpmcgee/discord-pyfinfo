@@ -38,8 +38,6 @@ def load_config():
         'ui_password': config['ui_password']
     }
 
-
-@app.before_first_request
 def setup_listener():
     global config
     print("Loading config")
@@ -47,3 +45,5 @@ def setup_listener():
     listener_thread = threading.Thread(target=lambda: listener.start(config))
     listener_thread.daemon = False
     listener_thread.start()
+
+setup_listener()
