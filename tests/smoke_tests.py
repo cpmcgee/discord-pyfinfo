@@ -5,7 +5,6 @@ from models.valuation_metrics import ValuationMetrics
 from models.price_info import PriceInfo
 import message_generator
 import json
-import os
 
 class SmokeTests(TestCase):
 
@@ -65,7 +64,6 @@ class SmokeTests(TestCase):
     @classmethod
     def setUpClass(self):
         config = json.load(open('config.json'))
-        os.environ["OPENAI_API_KEY"] = config['openai_api_key']
         message_generator.config = config
 
 

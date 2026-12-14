@@ -2,7 +2,6 @@ import listener
 from flask import Flask, render_template, request
 import threading
 import json
-import os
 
 config = None
 app = Flask(__name__)
@@ -26,11 +25,12 @@ def index():
 
 def load_config():
     config = json.load(open('config.json'))
-    os.environ["OPENAI_API_KEY"] = config['openai_api_key']
 
     return {
         'discord_token': config['discord_token'],
         'openai_api_key': config['openai_api_key'],
+        'api_url': config['api_url'],
+        'model': config['model'],
         'max_bot_query_length': config['max_bot_query_length'],
         'max_chat_response_words': config['max_chat_response_words'],
         'num_news_articles': config['num_news_articles'],

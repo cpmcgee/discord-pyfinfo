@@ -1,2 +1,0 @@
-Provide a list of the top 3 companies that compete with {ticker_symbol} in the {product_market} market.
-You must respond with nothing but a comma-separated list of ticker symbols. 
