@@ -14,7 +14,6 @@ def index():
     if pass_attempt == pass_actual:
         if request.method == 'POST':
             config['max_bot_query_length'] = int(request.form['max_bot_query_length']) or config['max_bot_query_length']
-            config['max_chat_response_words'] = int(request.form['max_chat_response_words']) or config['max_chat_response_words']
             config['num_news_articles'] = int(request.form['num_news_articles']) or config['num_news_articles']
             config['custom_prompt'] = str(request.form['custom_prompt'])
             print('Settings updated')
@@ -32,7 +31,6 @@ def load_config():
         'api_url': config['api_url'],
         'model': config['model'],
         'max_bot_query_length': config['max_bot_query_length'],
-        'max_chat_response_words': config['max_chat_response_words'],
         'num_news_articles': config['num_news_articles'],
         'custom_prompt': config['custom_prompt'],
         'ui_password': config['ui_password']

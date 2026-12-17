@@ -1,3 +1,4 @@
+from models.message import Message
 import discord
 import message_generator
 
@@ -7,7 +8,7 @@ config = None
 
 intents = discord.Intents.default()
 intents.message_content = True
-client = discord.Client(intents=intents)
+client = discord.Client(intents=intents, max_messages=100)
 
 @client.event
 async def on_ready():
@@ -25,20 +26,35 @@ async def on_message(message):
         info = message_generator.get_price_info_msg(str(symbol).upper().strip())
         await message.channel.send(info)
     elif message.content.startswith('$chat '):
-        query = message.content.split('$chat ', 1)[1]
-        response = message_generator.get_chat_response_msg(query)
-        await message.channel.send(response)
+        msg_author_name = message.author.name
+        history = _get_message_history(message)
+        response = message_generator.get_chat_response_msg(msg_author_name, history)[:1999]
+        await message.channel.send(f"@{message.author.display_name} {response}")
     elif message.content.startswith('$val '):
         symbol = message.content.split('$val ', 1)[1]
         response = message_generator.get_valuation_metrics_msg(symbol)
         await message.channel.send(response)
 
 def start(c):
-
     global config
     config = c
     message_generator.config = c
-    
     print('Starting discord listener')
     global client
     client.run(config['discord_token'])
+
+def _get_message_history(current_message: discord.Message, limit: int = 10)-> list[Message]:
+    return [Message(
+        sender=msg.author.display_name,
+        content=msg.content.replace('$chat ', ''),
+        timestamp=msg.created_at,
+        is_user=msg.author.name != client.user.name
+    ) for msg in client.cached_messages if _is_relevant_history(msg, current_message)][:limit - 1]
+
+def _is_relevant_history(msg: discord.Message, current_message: discord.Message)-> bool:
+    if msg.content.startswith('$chat ') and msg.channel.id == current_message.channel.id:
+        return True
+    elif msg.author.name == client.user.name and msg.content.startswith(f'@{current_message.author.display_name}'):
+        return True
+    else:
+        return False

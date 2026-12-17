@@ -1,8 +1,10 @@
+from models.message import Message
 import json
 import traceback
 import urllib.error
 import urllib.request
 import field_utils
+import discord
 from data_sources import data_fetcher
 from models.price_info import PriceInfo
 from models.valuation_metrics import ValuationMetrics
@@ -12,7 +14,13 @@ from models.valuation_metrics import ValuationMetrics
 # Will be populated on startup by listener
 config = None
 
+intents = discord.Intents.default()
+intents.message_content = True
+client = discord.Client(intents=intents)
+
 def get_price_info_msg(symbol: str):
+    """Get price info for a given symbol."""
+
     try:
         info: PriceInfo = data_fetcher.get_price_infos([symbol])[0]
 
@@ -39,6 +47,8 @@ def get_price_info_msg(symbol: str):
 
 
 def format_price_info(symbol: str, last: float, open: float, high: float, low: float):
+    """Format price values for display."""
+
     is_crypto = ('-' in symbol.lower() and 'usd' not in symbol.lower())
 
     if is_crypto:
@@ -58,25 +68,23 @@ def format_price_info(symbol: str, last: float, open: float, high: float, low: f
 
 
 def _chat_completions_url(api_url: str) -> str:
+    """Generate the full URL for chat completions endpoint."""
+
     url = api_url.rstrip("/")
     if url.endswith("/chat/completions"):
         return url
     return f"{url}/chat/completions"
 
 
-def get_chat_response_msg(query: str):
+def get_chat_response_msg(query: str, history: list[Message])-> str:
+    """Generate a chat response based on the query."""
+
     try:
         payload = {
             "model": config["model"],
-            "messages": [
-                {"role": "system", "content": config["custom_prompt"]},
-                {
-                    "role": "system",
-                    "content": f"You must respond in less than {config['max_chat_response_words']} words",
-                },
-                {"role": "user", "content": query},
-            ],
-            "max_completion_tokens": int(config["max_chat_response_words"] * 1.5),
+            "messages": _format_message_payload(history),
+            "max_completion_tokens": 750,
+            "max_tokens": 750
         }
 
         headers = {"Content-Type": "application/json"}
@@ -108,6 +116,8 @@ def get_chat_response_msg(query: str):
 
 
 def get_valuation_metrics_msg(symbol):
+    """Get valuation metrics for a given symbol."""
+
     try:
         info: ValuationMetrics = data_fetcher.get_valuation_metrics([symbol])[0]
 
@@ -123,3 +133,15 @@ def get_valuation_metrics_msg(symbol):
     except:
         traceback.print_exc()
         return f"I ran into a problem getting price info for {symbol.upper()}"
+
+def _format_message_payload(history: list[Message])-> list[dict]:
+    formatted_history = [{"role": "user" if msg.is_user else "assistant", "content": msg.content} for msg in history]
+    return[
+        *formatted_history,
+        {"role": "developer", "content": ""},
+    ]
+
+def _get_system_prompt():
+    return """You are a helpful assistant. Respond only to the most recent user message. 
+Do not re-answer, restate, or summarize previous turns unless the user explicitly asks you to. 
+Be concise and stay focused on the current request."""

@@ -23,7 +23,6 @@ Configuration is handled by a `config.json` file at the root level of the repo. 
 - api_url - base URL of an OpenAI-compatible chat API. OpenAI is `https://api.openai.com/v1`. A local Unsloth server is often `http://127.0.0.1:8000/v1`. The bot posts to `{api_url}/chat/completions`.
 - model - model name sent in the chat completion request
 - max_bot_query_length - character limit that defines how long of a message the bot will respond to
-- max_chat_response_words - max number of words for a generated chat response to contain
 - num_news_articles - number of recent news articles to return with $news command
 - custom_prompt - custom instructions to be included in each chat gpt query
 - ui_password - password used to access the settings UI
@@ -36,7 +35,6 @@ Configuration is handled by a `config.json` file at the root level of the repo. 
   "api_url": "https://api.openai.com/v1",
   "model": "gpt-3.5-turbo",
   "max_bot_query_length": 200,
-  "max_chat_response_words": 50,
   "num_news_articles": 5,
   "custom_prompt": "Keep responses less than 100 words",
   "ui_password": "4321"
