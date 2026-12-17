@@ -25,11 +25,13 @@ async def on_message(message):
         symbol = message.content.split('$price ', 1)[1]
         info = message_generator.get_price_info_msg(str(symbol).upper().strip())
         await message.channel.send(info)
-    elif message.content.startswith('$chat '):
+    elif message.content.startswith(client.user.mention):
         msg_author_name = message.author.name
         history = _get_message_history(message)
-        response = message_generator.get_chat_response_msg(msg_author_name, history)[:1999]
-        await message.channel.send(f"@{message.author.display_name} {response}")
+        response = message_generator.get_chat_response_msg(msg_author_name, history)[:1900]
+        if message.author.mention not in response:
+            response = f"{message.author.mention} {response}"
+        await message.channel.send(response)
     elif message.content.startswith('$val '):
         symbol = message.content.split('$val ', 1)[1]
         response = message_generator.get_valuation_metrics_msg(symbol)
@@ -46,15 +48,15 @@ def start(c):
 def _get_message_history(current_message: discord.Message, limit: int = 10)-> list[Message]:
     return [Message(
         sender=msg.author.display_name,
-        content=msg.content.replace('$chat ', ''),
+        content=msg.content.replace(client.user.mention, ''),
         timestamp=msg.created_at,
         is_user=msg.author.name != client.user.name
     ) for msg in client.cached_messages if _is_relevant_history(msg, current_message)][:limit - 1]
 
 def _is_relevant_history(msg: discord.Message, current_message: discord.Message)-> bool:
-    if msg.content.startswith('$chat ') and msg.channel.id == current_message.channel.id:
+    if msg.content.startswith(client.user.mention) and msg.channel.id == current_message.channel.id:
         return True
-    elif msg.author.name == client.user.name and msg.content.startswith(f'@{current_message.author.display_name}'):
+    elif msg.author.name == client.user.name and msg.content.startswith(f'{current_message.author.mention}'):
         return True
     else:
         return False

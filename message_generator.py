@@ -83,7 +83,6 @@ def get_chat_response_msg(query: str, history: list[Message])-> str:
         payload = {
             "model": config["model"],
             "messages": _format_message_payload(history),
-            "max_completion_tokens": 750,
             "max_tokens": 750
         }
 
