@@ -1,6 +1,8 @@
 import unittest
+from datetime import datetime
 from unittest import TestCase
 from unittest.mock import Mock, patch
+from models.message import Message
 from models.valuation_metrics import ValuationMetrics
 from models.price_info import PriceInfo
 import message_generator
@@ -92,7 +94,13 @@ class SmokeTests(TestCase):
 
 
     def test_chat_response_message(self):
-        msg = message_generator.get_chat_response_msg("What is your name?")
+        history = [Message(
+            sender="tester",
+            content="What is your name?",
+            timestamp=datetime.now(),
+            is_user=True,
+        )]
+        msg = message_generator.get_chat_response_msg(history)
         print(msg)
         self.assertIsNotNone(msg)
         self.assertGreater(len(msg), 0)

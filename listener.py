@@ -26,9 +26,8 @@ async def on_message(message):
         info = message_generator.get_price_info_msg(str(symbol).upper().strip())
         await message.channel.send(info)
     elif message.content.startswith(client.user.mention):
-        msg_author_name = message.author.name
         history = _get_message_history(message)
-        response = message_generator.get_chat_response_msg(msg_author_name, history)[:1900]
+        response = message_generator.get_chat_response_msg(history)[:1900]
         if message.author.mention not in response:
             response = f"{message.author.mention} {response}"
         await message.channel.send(response)
@@ -45,13 +44,14 @@ def start(c):
     global client
     client.run(config['discord_token'])
 
-def _get_message_history(current_message: discord.Message, limit: int = 10)-> list[Message]:
+def _get_message_history(current_message: discord.Message, limit: int = 10) -> list[Message]:
+    relevant = [msg for msg in client.cached_messages if _is_relevant_history(msg, current_message)]
     return [Message(
         sender=msg.author.display_name,
-        content=msg.content.replace(client.user.mention, ''),
+        content=msg.content.replace(f"{client.user.mention} ", "").replace(f"{current_message.author.mention} ", ""),
         timestamp=msg.created_at,
-        is_user=msg.author.name != client.user.name
-    ) for msg in client.cached_messages if _is_relevant_history(msg, current_message)][:limit - 1]
+        is_user=msg.author.id != client.user.id,
+    ) for msg in relevant[-limit:]]
 
 def _is_relevant_history(msg: discord.Message, current_message: discord.Message)-> bool:
     if msg.content.startswith(client.user.mention) and msg.channel.id == current_message.channel.id:
