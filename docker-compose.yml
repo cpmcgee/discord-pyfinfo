@@ -1,0 +1,16 @@
+services:
+  pyfinfo:
+    build: .
+    container_name: discord-pyfinfo
+    restart: unless-stopped
+    ports:
+      - "5000:5000"          # Settings UI
+    volumes:
+      # Live code editing (remove this for a pure image-based deploy)
+      - ./:/app
+      # Persist config outside the image
+      - ./config.json:/app/config.json:ro
+    extra_hosts:
+      - "host.docker.internal:host-gateway"   # Reach Unsloth on the host
+    environment:
+      - FLASK_APP=app.py
